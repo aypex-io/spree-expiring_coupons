@@ -40,3 +40,7 @@ jobs:
           bundler-cache: true
 
       - uses: rubygems/release-gem@v1
+        with:
+          # RubyGems.org only creates a new gem for a named account: the id on
+          # its Pending Trusted Publishers page.
+          owner: '142484'
