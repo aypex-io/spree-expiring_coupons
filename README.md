@@ -49,7 +49,7 @@ placed with it.
 |---|---|
 | Being entered | Refused: "The coupon code is expired" |
 | On a cart | The next read of the cart takes the code off and warns with `coupon_code_unavailable`. Checkout won't place the order at the new price until the shopper has seen it |
-| On a cart with a payment open | Stays, for up to 3 hours. The gateway collects the total the shopper approved, so it can't change while they are in a wallet window or a bank's check |
+| On a cart whose payment was already open | Stays, for up to 3 hours after the code's end. The gateway collects the total the shopper approved, so it can't change while they are in a wallet window or a bank's check |
 | On a cart that has been paid | Stays. The order is placed at the price that was paid |
 | On a placed order, or a draft order made by staff | Stays |
 
@@ -61,8 +61,8 @@ Change the 3 hours in an initializer:
 Spree::ExpiringCoupons.payment_window = 1.hour
 ```
 
-A storefront that opens a payment as soon as the checkout loads keeps the code
-for that long after the shopper's last visit to the checkout.
+A payment opened after the code's end doesn't count, so reloading the checkout
+can't keep a code going.
 
 ## API
 

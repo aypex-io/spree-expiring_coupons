@@ -44,15 +44,17 @@ module Spree
       #
       def expired_coupon_code(among: Spree::CouponCode.all)
         coupon = among.held_by(self).expired.first
-        coupon unless coupon.nil? || completion_claimed? || paying?
+        coupon unless coupon.nil? || completion_claimed? || paying_with?(coupon)
       end
 
       private
 
-      # A gateway may never say that a payment was abandoned, so an open one counts for a limited time.
-      def paying?
-        since = Spree::ExpiringCoupons.payment_window.ago
-        payment_sessions.not_expired.where(status: "pending").where(updated_at: since..).exists?
+      # Only a payment opened while the code still worked: a checkout may open a new one each time it loads. A gateway may
+      # never say that a payment was abandoned, so even that one counts for a limited time after the code's end.
+      def paying_with?(coupon)
+        return false unless (coupon.expires_at + Spree::ExpiringCoupons.payment_window).future?
+
+        payment_sessions.not_expired.where(status: "pending", created_at: ..coupon.expires_at).exists?
       end
     end
   end
