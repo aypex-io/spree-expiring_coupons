@@ -26,6 +26,7 @@ RSpec.describe Spree::Promotion, "#issue_coupon_code!" do
 
   it "never promises a code beyond the promotion's own end" do
     promotion.update!(expires_at: 1.day.from_now)
+    promotion.reload # Linux keeps nanoseconds in memory; the database doesn't.
 
     expect(promotion.issue_coupon_code!(expires_at: 3.days.from_now).expires_at).to eq(promotion.expires_at)
   end
