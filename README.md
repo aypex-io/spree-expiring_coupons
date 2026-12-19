@@ -18,6 +18,10 @@ The generator adds one nullable column, `expires_at`, to `spree_coupon_codes`.
 Codes you already have keep a blank expiry, which means they last as long as
 their promotion, as before.
 
+The store keeps working if your deploy serves the new code before the migration
+has run. Restart any process that started before it, since Rails reads a table's
+columns once: until then it can't issue codes, and treats none as expired.
+
 ## Usage
 
 1. Create a coupon promotion with **multiple codes** and the discount you want.

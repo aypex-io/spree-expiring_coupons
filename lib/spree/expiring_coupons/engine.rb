@@ -26,7 +26,7 @@ module Spree
       # Staff see when each of a promotion's codes expires.
       config.after_initialize do
         Spree.api.extension_fields.attribute(
-          :admin_coupon_code_serializer, :expires_at, value: ->(coupon) { coupon.expires_at&.iso8601 }
+          :admin_coupon_code_serializer, :expires_at, value: ->(coupon) { coupon.expires_at&.iso8601 if coupon.class.expiry_migrated? }
         )
       rescue Spree::Api::ExtensionFields::DuplicateField
         # A Spree that lists it already needs no help.
