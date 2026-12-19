@@ -9,9 +9,19 @@ module Spree
       extend ActiveSupport::Concern
 
       prepended do
-        scope :expired, -> { where(expires_at: ..Time.current) }
+        scope :expired, -> { expiry_migrated? ? where(expires_at: ..Time.current) : none }
 
         self.whitelisted_ransackable_attributes += %w[expires_at]
+      end
+
+      class_methods do
+        ##
+        # Whether this process knows the gem's column. Many deploys serve new code before the migration has run. Until it
+        # has, and the process has restarted, codes simply don't expire: the alternative is a store with no carts.
+        #
+        # @return [TrueClass, FalseClass]
+        #
+        def expiry_migrated? = column_names.include?("expires_at")
       end
 
       ##
@@ -19,7 +29,7 @@ module Spree
       #
       # @return [TrueClass, FalseClass]
       #
-      def expired? = expires_at.present? && !expires_at.future?
+      def expired? = self.class.expiry_migrated? && expires_at.present? && !expires_at.future?
     end
   end
 end
