@@ -13,9 +13,11 @@ RSpec.describe "Paying while a code runs out", type: :request do
 
   before do
     enter(coupon.code, cart)
-    travel_to(coupon.expires_at - 1.minute) do
-      post "#{base}/payment_sessions", params: {payment_method_id: gateway.prefixed_id}, headers: headers, as: :json
-    end
+    travel_to(coupon.expires_at - 1.minute) { open_payment }
+  end
+
+  def open_payment
+    post "#{base}/payment_sessions", params: {payment_method_id: gateway.prefixed_id}, headers: headers, as: :json
   end
 
   def read_cart
@@ -39,9 +41,31 @@ RSpec.describe "Paying while a code runs out", type: :request do
   end
 
   it "lets the code go once the payment has been left open too long" do
-    travel_to(coupon.expires_at + Spree::ExpiringCoupons.payment_window) do
+    travel_to(coupon.expires_at + Spree::ExpiringCoupons.payment_window + 1.second) do
       expect(read_cart["total"]).to eq("100.00")
     end
+  end
+
+  # A checkout may open a new payment each time it loads.
+  it "doesn't let a newer payment keep the code any longer" do
+    travel_to(coupon.expires_at + 2.hours) { open_payment }
+
+    travel_to(coupon.expires_at + 4.hours) { expect(read_cart["total"]).to eq("100.00") }
+  end
+
+  it "doesn't let a payment opened after the code ended keep it at all" do
+    cart.payment_sessions.first.cancel
+
+    travel_to(coupon.expires_at + 10.minutes) do
+      open_payment
+      expect(read_cart["total"]).to eq("100.00")
+    end
+  end
+
+  it "doesn't let a payment touched after the code ended keep it any longer" do
+    travel_to(coupon.expires_at + 2.hours) { cart.payment_sessions.first.touch }
+
+    travel_to(coupon.expires_at + 4.hours) { expect(read_cart["total"]).to eq("100.00") }
   end
 
   it "lets the code go when the payment is canceled" do

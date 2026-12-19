@@ -7,8 +7,8 @@ require "spree/expiring_coupons/engine"
 module Spree
   module ExpiringCoupons
     ##
-    # How long a payment left open keeps an expired code on its cart. Long enough for a wallet window or a bank's check,
-    # and short enough that a payment nobody finished doesn't keep the code for good.
+    # How long after its end a code stays on a cart whose payment was already open. Long enough for a wallet window or a
+    # bank's check, and short enough that a payment nobody finished doesn't keep the code for good.
     #
     # @return [ActiveSupport::Duration]
     #
